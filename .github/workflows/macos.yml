@@ -1,0 +1,29 @@
+name: macOS build and test
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: make test
+      - name: Install and upgrade a staged bundle
+        run: |
+          export KIT_INSTALL_DIR="$RUNNER_TEMP/Applications"
+          export KIT_NO_LAUNCH=1
+          bash -n scripts/install.sh
+          make install
+          make install
+          bundle="$KIT_INSTALL_DIR/Kit.app"
+          codesign --verify --strict "$bundle"
+          test "$(/usr/libexec/PlistBuddy -c 'Print LSUIElement' "$bundle/Contents/Info.plist")" = true
+          test "$("$bundle/Contents/MacOS/Kit" --version)" = "Kit 0.1.0"
