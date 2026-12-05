@@ -4,6 +4,24 @@ public struct ClipboardEntry: Codable, Equatable, Identifiable {
     public let id: UUID
     public let text: String
     public let copiedAt: Date
+    public let isPinned: Bool
+
+    public init(id: UUID = UUID(), text: String, copiedAt: Date, isPinned: Bool = false) {
+        self.id = id
+        self.text = text
+        self.copiedAt = copiedAt
+        self.isPinned = isPinned
+    }
+
+    private enum CodingKeys: String, CodingKey { case id, text, copiedAt, isPinned }
+
+    public init(from decoder: Decoder) throws {
+        let values = try decoder.container(keyedBy: CodingKeys.self)
+        id = try values.decode(UUID.self, forKey: .id)
+        text = try values.decode(String.self, forKey: .text)
+        copiedAt = try values.decode(Date.self, forKey: .copiedAt)
+        isPinned = try values.decodeIfPresent(Bool.self, forKey: .isPinned) ?? false
+    }
 }
 
 public struct ClipboardHistory {
@@ -12,9 +30,19 @@ public struct ClipboardHistory {
 
     public init(entries: [ClipboardEntry] = []) {
         var seen = Set<String>()
-        self.entries = Array(entries.sorted { $0.copiedAt > $1.copiedAt }
-            .filter { !$0.text.isEmpty && seen.insert($0.text).inserted }
-            .prefix(Self.limit))
+        var recentCount = 0
+        self.entries = entries.sorted(by: Self.precedes).filter {
+            guard !$0.text.isEmpty, seen.insert($0.text).inserted else { return false }
+            if $0.isPinned { return true }
+            recentCount += 1
+            return recentCount <= Self.limit
+        }
+    }
+
+    private static func precedes(_ lhs: ClipboardEntry, _ rhs: ClipboardEntry) -> Bool {
+        if lhs.isPinned != rhs.isPinned { return lhs.isPinned }
+        if lhs.copiedAt != rhs.copiedAt { return lhs.copiedAt > rhs.copiedAt }
+        return lhs.id.uuidString < rhs.id.uuidString
     }
 
     @discardableResult
@@ -22,8 +50,24 @@ public struct ClipboardHistory {
         guard !text.isEmpty else { return false }
         let previous = entries.first(where: { $0.text == text })
         entries.removeAll { $0.text == text }
-        entries.insert(ClipboardEntry(id: previous?.id ?? UUID(), text: text, copiedAt: date), at: 0)
-        if entries.count > Self.limit { entries.removeLast() }
+        entries.append(ClipboardEntry(id: previous?.id ?? UUID(), text: text, copiedAt: date,
+                                      isPinned: previous?.isPinned ?? false))
+        self = ClipboardHistory(entries: entries)
+        return true
+    }
+
+    @discardableResult
+    public mutating func togglePin(id: UUID) -> Bool {
+        guard let index = entries.firstIndex(where: { $0.id == id }) else { return false }
+        let entry = entries[index]
+        entries[index] = ClipboardEntry(id: entry.id, text: entry.text, copiedAt: entry.copiedAt,
+                                        isPinned: !entry.isPinned)
+        entries.sort(by: Self.precedes)
+        // An old unpinned clip must survive even when its original date is oldest.
+        if entries.filter({ !$0.isPinned }).count > Self.limit,
+           let oldestOther = entries.lastIndex(where: { !$0.isPinned && $0.id != id }) {
+            entries.remove(at: oldestOther)
+        }
         return true
     }
 }

@@ -56,12 +56,22 @@ final class ClipboardMonitor {
         let nonempty = texts.filter { !$0.isEmpty }
         guard !nonempty.isEmpty, nonempty.allSatisfy(ClipboardPrivacy.accepts(text:)) else { return }
         let text = nonempty.joined(separator: "\n")
-        guard history.record(text), canWrite else { return }
+        guard history.record(text) else { return }
+        save()
+    }
+
+    func togglePin(id: UUID) {
+        guard history.togglePin(id: id) else { return }
+        save()
+    }
+
+    private func save() {
+        guard canWrite else { return }
         do {
             try store.save(history)
             warning = nil
         } catch {
-            warning = "Recent entries are in memory. Kit could not save them to disk."
+            warning = "History changes are in memory. Kit could not save them to disk."
             logger.error("History could not be saved.")
         }
     }

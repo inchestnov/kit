@@ -1,6 +1,6 @@
 # Kit
 
-A small clipboard history and window switcher app for macOS. Press **⌥ Space**, choose a recent
+A small clipboard history app for macOS. Press **⌥ Space**, choose a recent
 clip, and paste it back into the app you were using. Kit lives in the menu
 bar and keeps your history on this Mac.
 
@@ -8,6 +8,10 @@ bar and keeps your history on this Mac.
 
 - 📋 **Recent clipboard history** — keeps the last 10 distinct text clips,
   newest first, with the date and time they were copied.
+- 📌 **Pinned clips** — keep favorites above Recent, outside its 10-clip limit.
+- 🔎 **Search** — filter both sections by clip text.
+- 🧩 **JSON preview** — format with two-space indentation and paste without
+  changing the saved original, number spelling, key order, or string escapes.
 - ⌨️ **Keyboard navigation** — open the panel, select a clip, and paste
   without reaching for the mouse.
 - 📝 **Full text preserved** — compact previews in the panel, complete text
@@ -42,10 +46,10 @@ the Dock.
 
 ### Permissions
 
-To enable automatic pasting and switching individual windows, turn on **Kit** in **System Settings → Privacy
+To enable automatic pasting, turn on **Kit** in **System Settings → Privacy
 & Security → Accessibility**. If Kit isn't listed, add
 `/Applications/Kit.app`. macOS also prompts for permission the first time
-you try to paste or choose Grant Access in Window Switcher.
+you try to paste.
 
 Kit requests launch at login on its first run. If macOS asks for approval,
 enable **Kit** in **System Settings → General → Login Items** (called
@@ -55,40 +59,34 @@ enable **Kit** in **System Settings → General → Login Items** (called
 
 1. Copy text in any app. Kit adds it to your recent history.
 2. Press **⌥ Space**, or choose **Clipboard History** from Kit's menu.
-3. Use `↑` / `↓` to select a clip.
-4. Press `Enter`, or click a clip, to paste its full text into the app you
+3. Start typing to search immediately. Use `↑` / `↓` to select a clip; the search
+   field stays focused, so typing continues to filter without another click.
+4. Press `Enter`, or click a clip, to paste its original text into the app you
    were using. Selecting a clip does not reorder the history.
-5. Press `Esc` to close the panel without pasting.
+5. Press **⌥ Enter** or click the selected row’s chevron to open actions. Choose **Pin / Unpin** or
+   **Format as JSON…** with `↑` / `↓` and `Enter`. The right arrow keeps its
+   normal cursor behavior while editing search.
+6. In the JSON preview, press `Enter` to paste the formatted text or `Esc`
+   to return to the same clip (or use `←`). Invalid JSON shows an error without changing
+   the clipboard. Formatted text is never added to history.
+7. In the actions menu, `←` or `Esc` returns to the same row. In the list, `Esc`
+   closes the panel without pasting.
 
 The panel opens on the display containing the pointer. Each row shows a
 text preview and the time it was copied. Copying an existing clip again
 moves it to the top without creating a duplicate.
-
-### Window Switcher
-
-Press **⌥ Tab** (Alt+Tab) or choose **Window Switcher** from Kit's menu.
-Type words from the window title or app name to filter across all displays.
-Use **↑ / ↓** to select a result, **← / →** to jump between displays,
-**Enter** to switch, or **Esc** to close. When multiple displays have results,
-use **⇧ ← / →** to edit the search selection; with one display, **← / →**
-move the text cursor as usual. **⌘ Tab** still opens the macOS app switcher.
-
-Kit lists the windows macOS Accessibility exposes, including minimized
-windows when the app reports them. Some apps, separate Spaces, and full-screen
-windows may not be exposed or switchable through this API. If **⌥ Tab** is
-already registered by another app, free it there or use Kit's menu.
 
 ## Keyboard shortcuts
 
 | Shortcut | Action |
 | --- | --- |
 | `⌥ Space` | Open or close clipboard history |
-| `⌥ Tab` | Open Window Switcher or select the next window |
-| `⌥ ⇧ Tab` | Select the previous window in Window Switcher |
-| `←` / `→` | Jump between displays with matching windows |
-| `↑` / `↓` | Move selection |
-| `Enter` | Paste the selected clip or switch to the selected window |
-| `Esc` | Close the panel |
+| Typing | Search clips, including after navigating with arrows |
+| `↑` / `↓` | Move selection in the list or actions menu |
+| `⌥ Enter` | Open actions for the selected clip |
+| `Enter` | Paste original text / apply action / paste JSON preview |
+| `←` in clipboard actions or preview | Return to the selected clip |
+| `Esc` | Return from actions or preview; otherwise close the panel |
 
 If `⌥ Space` is already in use, free it in your keyboard settings or in the
 other app. Kit does not currently offer a shortcut editor.
@@ -103,7 +101,10 @@ in **System Settings → General → Login Items**.
 ### History storage
 
 History is stored in `~/Library/Application Support/Kit/history.json`.
-The history limit is fixed at 10 clips. Privacy filters reduce accidental
+Recent holds at most 10 clips; pinned clips are stored separately and survive
+restarts. Unpinning preserves the original copy time and keeps that clip in
+Recent, evicting the oldest other recent clip if necessary. Older saved
+histories load as unpinned clips. Privacy filters reduce accidental
 capture of secrets, but they do not guarantee that all sensitive text is
 excluded.
 
@@ -117,9 +118,8 @@ make install
 ```
 
 Kit restarts and keeps your history. If automatic pasting stops working
-after an update, remove the old Kit entry from **Accessibility** and add the
-app again. To sign successive local builds with your own certificate, run
-`KIT_SIGN_IDENTITY="certificate name" make install`.
+after an update, remove the old Kit entry from **Accessibility** and add
+`/Applications/Kit.app` again.
 
 ## Uninstalling
 
