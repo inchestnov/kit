@@ -22,7 +22,7 @@ final class ClipboardHistoryTests: XCTestCase {
         let store = ClipboardStore(url: folder.appendingPathComponent("history.json"))
         XCTAssertTrue(try store.load().entries.isEmpty)
         var history = ClipboardHistory()
-        let text = String(repeating: "Строка 🗂️\n", count: 300)
+        let text = String(repeating: "Line 🗂️\n", count: 300)
         history.record(text, at: Date(timeIntervalSince1970: 123))
         try store.save(history)
         XCTAssertEqual(try store.load().entries, history.entries)

@@ -1,8 +1,8 @@
-# Kit: проверка на Mac
+# Kit: macOS smoke test
 
-1. Выполни `make install`; проверь иконку в строке меню и отсутствие иконки в Dock. Дай Accessibility для прогона вставки.
-2. В TextEdit по очереди скопируй 11 разных простых строк, выдерживая примерно секунду между копированиями. Нажми ⌥ Space: панель открывается по центру дисплея с курсором, видны 10 последних записей с датой и временем. Проверь светлую и тёмную темы, многострочный текст, стрелки и Esc.
-3. В TextEdit поставь курсор в новое место, открой панель, выбери старую запись и нажми Enter. Должен вставиться полный текст в TextEdit; история не должна измениться. Скопируй тот же текст вручную: запись должна переместиться вверх без дубля.
-4. Перезапусти Kit, затем повтори `make install`: проверь сохранность истории, перезапуск, повторную вставку и состояние Launch at Login. Для проверки автозапуска выйди из учётной записи и войди снова.
-5. Если доступен менеджер паролей, используй только тестовые данные: его скрытая запись не должна попасть в историю. Не помеченный приложением пароль может не распознаться: фильтр не является гарантией.
-6. Проверь Kit в «Мониторинге системы» в течение минуты без копирования и с закрытой панелью. Измерение нагрузки зависит от системы.
+1. Run `make install`; check that the icon appears in the menu bar and that there is no Dock icon. Grant Accessibility access to test pasting.
+2. In TextEdit, copy 11 different plain-text strings in sequence, waiting about a second between copies. Press ⌥ Space: the panel should open in the center of the display containing the pointer and show the 10 most recent entries with their dates and times. Check light and dark appearance, multiline text, arrow keys, and Esc.
+3. In TextEdit, place the cursor somewhere new, open the panel, select an older entry, and press Enter. The full text should be pasted into TextEdit; the history should remain unchanged. Copy the same text manually: the entry should move to the top without creating a duplicate.
+4. Restart Kit, then run `make install` again: check that history is preserved, the app restarts, pasting still works, and the Launch at Login setting is retained. To test launch at login, log out and back in.
+5. If a password manager is available, use test data only: its concealed clipboard entry should not appear in history. A password that the source app does not mark as sensitive may go undetected; the filter is not a guarantee.
+6. Observe Kit in Activity Monitor for a minute without copying anything and with the panel closed. Resource usage measurements depend on the system.
