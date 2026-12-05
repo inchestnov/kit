@@ -1,6 +1,6 @@
 # Kit
 
-A small clipboard history app for macOS. Press **⌥ Space**, choose a recent
+A small clipboard history and window switcher app for macOS. Press **⌥ Space**, choose a recent
 clip, and paste it back into the app you were using. Kit lives in the menu
 bar and keeps your history on this Mac.
 
@@ -42,10 +42,10 @@ the Dock.
 
 ### Permissions
 
-To enable automatic pasting, turn on **Kit** in **System Settings → Privacy
+To enable automatic pasting and switching individual windows, turn on **Kit** in **System Settings → Privacy
 & Security → Accessibility**. If Kit isn't listed, add
 `/Applications/Kit.app`. macOS also prompts for permission the first time
-you try to paste.
+you try to paste or choose Grant Access in Window Switcher.
 
 Kit requests launch at login on its first run. If macOS asks for approval,
 enable **Kit** in **System Settings → General → Login Items** (called
@@ -64,13 +64,30 @@ The panel opens on the display containing the pointer. Each row shows a
 text preview and the time it was copied. Copying an existing clip again
 moves it to the top without creating a duplicate.
 
+### Window Switcher
+
+Press **⌥ Tab** (Alt+Tab) or choose **Window Switcher** from Kit's menu.
+Type words from the window title or app name to filter across all displays.
+Use **↑ / ↓** to select a result, **← / →** to jump between displays,
+**Enter** to switch, or **Esc** to close. When multiple displays have results,
+use **⇧ ← / →** to edit the search selection; with one display, **← / →**
+move the text cursor as usual. **⌘ Tab** still opens the macOS app switcher.
+
+Kit lists the windows macOS Accessibility exposes, including minimized
+windows when the app reports them. Some apps, separate Spaces, and full-screen
+windows may not be exposed or switchable through this API. If **⌥ Tab** is
+already registered by another app, free it there or use Kit's menu.
+
 ## Keyboard shortcuts
 
 | Shortcut | Action |
 | --- | --- |
 | `⌥ Space` | Open or close clipboard history |
+| `⌥ Tab` | Open Window Switcher or select the next window |
+| `⌥ ⇧ Tab` | Select the previous window in Window Switcher |
+| `←` / `→` | Jump between displays with matching windows |
 | `↑` / `↓` | Move selection |
-| `Enter` | Paste the selected clip |
+| `Enter` | Paste the selected clip or switch to the selected window |
 | `Esc` | Close the panel |
 
 If `⌥ Space` is already in use, free it in your keyboard settings or in the

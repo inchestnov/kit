@@ -31,6 +31,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var loginItem: NSMenuItem!
     private var shortcut: GlobalShortcut?
     private var shortcutError: OSStatus?
+    private var windowShortcuts: [GlobalShortcut] = []
+    private lazy var windowSwitcher = WindowSwitcher(
+        activateKit: { [weak self] in self?.activateKit() },
+        activate: { [weak self] in self?.activate($0) }
+    )
     private var panel: HistoryPanel?
     private var sourceApp: NSRunningApplication?
     private var lastExternalApp: NSRunningApplication?
@@ -43,6 +48,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self, selector: #selector(workspaceDidActivate(_:)),
             name: NSWorkspace.didActivateApplicationNotification, object: nil
         )
+        configureWindowShortcuts()
         configureMenu()
         let shortcut = GlobalShortcut { [weak self] in self?.togglePicker() }
         let result = shortcut.register()
@@ -60,13 +66,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         if let button = item.button {
             button.image = NSImage(systemSymbolName: "clipboard", accessibilityDescription: "Kit")
             button.image?.isTemplate = true
-            button.toolTip = "Kit · Clipboard History"
+            button.toolTip = "Kit · Clipboard History & Window Switcher"
         }
         let menu = NSMenu()
         menu.delegate = self
         let historyItem = NSMenuItem(title: "Clipboard History", action: #selector(openFromMenu), keyEquivalent: "")
         historyItem.target = self
         menu.addItem(historyItem)
+        let hint = windowShortcuts.isEmpty ? "" : " (⌥ Tab)"
+        let windows = NSMenuItem(title: "Window Switcher" + hint, action: #selector(openWindowsFromMenu), keyEquivalent: "")
+        windows.target = self
+        menu.addItem(windows)
         loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLogin), keyEquivalent: "")
         loginItem.target = self
         menu.addItem(loginItem)
@@ -134,6 +144,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         DispatchQueue.main.async { [weak self] in self?.togglePicker() }
     }
 
+    private func configureWindowShortcuts() {
+        let forward = GlobalShortcut(keyCode: UInt32(kVK_Tab), identifier: 2) { [weak self] in
+            self?.openWindows(step: 1)
+        }
+        let status = forward.register()
+        guard status == noErr else {
+            logger.warning("Could not register Option+Tab (\(status)); use Window Switcher in the menu.")
+            return
+        }
+        windowShortcuts.append(forward)
+        let reverse = GlobalShortcut(keyCode: UInt32(kVK_Tab), modifiers: UInt32(optionKey | shiftKey),
+                                     identifier: 3) { [weak self] in self?.openWindows(step: -1) }
+        if reverse.register() == noErr { windowShortcuts.append(reverse) }
+    }
+
+    @objc private func openWindowsFromMenu() {
+        DispatchQueue.main.async { [weak self] in self?.openWindows(step: 1) }
+    }
+
+    private func openWindows(step: Int) {
+        guard pasteToken == nil else { return }
+        rememberForeground()
+        if panel?.isVisible == true { dismiss(restore: false) }
+        windowSwitcher.show(from: lastExternalApp, step: step)
+    }
+
     private func activateKit() {
         if #available(macOS 14, *) { NSApp.activate() }
         else { NSApp.activate(ignoringOtherApps: true) }
@@ -155,6 +191,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             return
         }
         guard pasteToken == nil else { return }
+        windowSwitcher.dismiss(restore: false)
+        windowSwitcher.cancelFocus()
         rememberForeground()
         sourceApp = lastExternalApp
         clipboard.poll()
