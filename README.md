@@ -1,11 +1,11 @@
-# Установка и запуск
+# Install and run
 
-## Требования
+## Requirements
 
-- macOS 13 Ventura или новее.
-- Xcode Command Line Tools со Swift 5.9 или новее. Если они ещё не установлены: `xcode-select --install`.
+- macOS 13 Ventura or later.
+- Xcode Command Line Tools with Swift 5.9 or later. If the tools aren't installed, run `xcode-select --install`.
 
-## Установка
+## Installation
 
 ```sh
 git clone https://github.com/inchestnov/kit.git
@@ -13,27 +13,27 @@ cd kit
 make install
 ```
 
-Команда собирает приложение, устанавливает его в `/Applications/Kit.app` и запускает. Отдельных библиотек не требуется. Иконка Kit появится в строке меню; окна в Dock не будет.
+This builds Kit, installs it in `/Applications/Kit.app`, and launches it. No third-party libraries are required. Kit appears in the menu bar, not in the Dock.
 
-## Разрешения
+## Permissions
 
-1. Для автоматической вставки включи **Kit** в **Системные настройки → Конфиденциальность и безопасность → Универсальный доступ**. Если Kit отсутствует в списке, добавь `/Applications/Kit.app`. Системный запрос также появляется при первой попытке вставки.
-2. Если macOS требует одобрить автозапуск, включи **Kit** в **Системные настройки → Основные → Объекты входа**. Управлять автозапуском можно через **Launch at Login** в меню Kit.
-3. Открой историю через **⌥ Space** или **Clipboard History** в меню Kit. Если сочетание занято, освободи его в настройках клавиатуры или в другом приложении.
+1. To enable automatic pasting, turn on **Kit** in **System Settings → Privacy & Security → Accessibility**. If Kit isn't listed, add `/Applications/Kit.app`. macOS also prompts for permission the first time you try to paste.
+2. If macOS asks you to approve launch at login, enable **Kit** in **System Settings → General → Login Items** (called **Login Items & Extensions** on newer macOS versions). You can manage this setting from Kit's menu with **Launch at Login**.
+3. Press **⌥ Space** or choose **Clipboard History** from Kit's menu. If the shortcut is already in use, free it in your keyboard settings or in the other app.
 
-## Обновление
+## Updating
 
-В каталоге репозитория:
+From the repository directory, run:
 
 ```sh
 git pull --ff-only
 make install
 ```
 
-Kit перезапустится, история сохранится. Если macOS после обновления перестала разрешать вставку, удали старую запись Kit из списка **Универсальный доступ** и добавь приложение заново. Для последовательных локальных сборок с собственным сертификатом можно передать `KIT_SIGN_IDENTITY="имя сертификата" make install`.
+Kit restarts and keeps your history. If automatic pasting stops working after an update, remove the old Kit entry from **Accessibility** and add the app again. To sign successive local builds with your own certificate, run `KIT_SIGN_IDENTITY="certificate name" make install`.
 
-## Удаление
+## Uninstalling
 
-1. Выключи **Launch at Login** и выбери **Quit Kit** в меню. Если macOS ещё ждёт разрешения на автозапуск, убери Kit в **Объектах входа**.
-2. Перемести `/Applications/Kit.app` в корзину и удали Kit из списка приложений с доступом в **Универсальном доступе**.
-3. Если хочешь удалить и сохранённую историю, в Finder открой `~/Library/Application Support/Kit` и перемести эту папку в корзину.
+1. Turn off **Launch at Login** and choose **Quit Kit** from the menu. If macOS is still waiting for approval, remove Kit from **Login Items**.
+2. Move `/Applications/Kit.app` to the Trash and remove Kit from the list of apps with **Accessibility** access.
+3. To delete your saved history as well, open `~/Library/Application Support/Kit` in Finder and move that folder to the Trash.
