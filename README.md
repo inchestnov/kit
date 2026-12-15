@@ -140,3 +140,11 @@ make test
 
 See the [macOS smoke test](docs/smoke-test.md) for manual checks of the
 panel, pasting, persistence, and launch at login.
+
+## Reminders
+
+Press **⌥ ⌘ Space** or select **New Reminder** in the menu bar. Enter text (including HTTP(S) links), choose one of the twelve presets or a custom date and time, and press **⌘ Return**. Escape closes the form. Next week means next Monday at 09:00 in the local calendar.
+
+Allow Kit notifications when prompted. Notifications offer Done, Snooze 15m and Open link when applicable. Clicking a linked notification opens its URL; multiple URLs offer a chooser. The Reminders menu lists saved reminders and actions.
+
+Reminders are saved in `~/Library/Application Support/Kit/reminders.json`. Native macOS notifications handle delivery, with reconciliation every five minutes and after wake or launch. Notification permission and Focus settings affect delivery. A dismissed notification may be retried if macOS no longer reports it before reconciliation. No network service is required.

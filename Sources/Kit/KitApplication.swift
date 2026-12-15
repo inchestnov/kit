@@ -24,6 +24,9 @@ struct KitApplication {
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let clipboard = ClipboardMonitor()
+    private let reminders = ReminderService()
+    private var reminderShortcut: GlobalShortcut?
+    private var reminderWindow: NSWindow?
     private let model = PickerModel()
     private let loginService = SMAppService.mainApp
     private let logger = Logger(subsystem: "com.inchestnov.kit", category: "app")
@@ -51,6 +54,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             shortcutError = result
             logger.warning("Could not register Option+Space (\(result)).")
         }
+        let reminderShortcut = GlobalShortcut(modifiers: UInt32(optionKey | cmdKey), identifier: 2) { [weak self] in self?.openReminder() }
+        if reminderShortcut.register() != noErr { logger.warning("Could not register Option+Command+Space.") }
+        self.reminderShortcut = reminderShortcut
+        reminders.start()
         clipboard.start()
         configureFirstLaunch()
     }
@@ -67,6 +74,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let historyItem = NSMenuItem(title: "Clipboard History", action: #selector(openFromMenu), keyEquivalent: "")
         historyItem.target = self
         menu.addItem(historyItem)
+        let reminderItem = NSMenuItem(title: "New Reminder…", action: #selector(openReminder), keyEquivalent: "")
+        reminderItem.target = self
+        menu.addItem(reminderItem)
+        let listItem = NSMenuItem(title: "Reminders…", action: #selector(openReminderList), keyEquivalent: "")
+        listItem.target = self
+        menu.addItem(listItem)
         loginItem = NSMenuItem(title: "Launch at Login", action: #selector(toggleLogin), keyEquivalent: "")
         loginItem.target = self
         menu.addItem(loginItem)
@@ -132,6 +145,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     @objc private func openFromMenu() {
         // Let AppKit end menu tracking before making the picker key.
         DispatchQueue.main.async { [weak self] in self?.togglePicker() }
+    }
+
+    @objc private func openReminder() {
+        showReminderWindow(list: false)
+    }
+
+    @objc private func openReminderList() {
+        showReminderWindow(list: true)
+    }
+
+    private func showReminderWindow(list: Bool) {
+        if panel != nil { dismiss(restore: false) }
+        reminderWindow?.close()
+        let window = ReminderWindow(contentRect: NSRect(x: 0, y: 0, width: 440, height: 480),
+                                    styleMask: [.titled, .closable, .fullSizeContentView],
+                                    backing: .buffered, defer: false)
+        window.title = list ? "Reminders" : "New Reminder"
+        window.isReleasedWhenClosed = false
+        window.level = .floating
+        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        window.contentView = NSHostingView(rootView: ReminderView(service: reminders, list: list, close: { [weak window] in window?.close() }))
+        if let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main {
+            let frame = screen.visibleFrame
+            window.setFrameOrigin(NSPoint(x: frame.midX - window.frame.width / 2, y: frame.midY - window.frame.height / 2))
+        }
+        reminderWindow = window
+        activateKit()
+        window.makeKeyAndOrderFront(nil)
     }
 
     private func activateKit() {
